@@ -1,0 +1,35 @@
+{
+  "id": "./",
+  "name": "SF-26 // F1 Studio",
+  "short_name": "SF-26 F1",
+  "description": "Experiencia interactiva 3D de Fórmula 1 en estudio minimalista con controles táctiles y giroscopio.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "landscape",
+  "background_color": "#f3ede4",
+  "theme_color": "#f3ede4",
+  "lang": "es",
+  "categories": ["games", "racing"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

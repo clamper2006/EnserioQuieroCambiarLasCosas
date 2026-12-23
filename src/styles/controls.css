@@ -1,0 +1,362 @@
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --dur-micro: 200ms;
+  --dur-reveal: 750ms;
+  --stagger-step: 65ms;
+  --accent-red: #ff3b30;
+  --studio-bg: #f3ede4;
+  --ink-dark: #1c1917;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  background-color: var(--studio-bg);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  touch-action: none;
+}
+
+/* Safe-Area Aware Editorial HUD */
+.hud-header {
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+/* Masked Editorial Entrance Animation (Compositor-Only) */
+.reveal-mask {
+  overflow: hidden;
+}
+
+.reveal-item {
+  transform: translate3d(0, 105%, 0);
+  opacity: 0;
+  animation: maskedReveal var(--dur-reveal) var(--ease-out-expo) forwards;
+}
+
+.reveal-delay-1 {
+  animation-delay: calc(var(--stagger-step) * 1);
+}
+
+.reveal-delay-2 {
+  animation-delay: calc(var(--stagger-step) * 2);
+}
+
+.reveal-delay-3 {
+  animation-delay: calc(var(--stagger-step) * 3);
+}
+
+@keyframes maskedReveal {
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+/* HUD Action Pills */
+.hud-pill {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(28, 25, 23, 0.12);
+  color: var(--ink-dark);
+  transition:
+    transform var(--dur-micro) var(--ease-out-expo),
+    background-color var(--dur-micro) var(--ease-out-expo),
+    border-color var(--dur-micro) var(--ease-out-expo),
+    opacity var(--dur-micro) var(--ease-out-expo);
+  touch-action: manipulation;
+}
+
+.hud-pill:active {
+  transform: scale(0.95);
+  border-color: var(--accent-red);
+}
+
+.hud-pill[aria-pressed='true'] {
+  background: rgba(28, 25, 23, 0.9);
+  color: #fafaf9;
+  border-color: var(--accent-red);
+}
+
+/* Non-intrusive Portrait Orientation Hint */
+.portrait-hint {
+  position: fixed;
+  top: max(4.75rem, calc(env(safe-area-inset-top) + 4rem));
+  left: 50%;
+  z-index: 25;
+  transform: translate3d(-50%, -130%, 0);
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(28, 25, 23, 0.86);
+  color: #fafaf9;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition:
+    transform 420ms var(--ease-out-expo),
+    opacity 320ms var(--ease-out-expo);
+}
+
+.portrait-hint.is-visible {
+  transform: translate3d(-50%, 0, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Transient Gyro / Mode Status Toast */
+.gyro-toast {
+  position: fixed;
+  top: max(1rem, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 30;
+  transform: translate3d(-50%, -140%, 0);
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(28, 25, 23, 0.88);
+  color: #fafaf9;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 59, 48, 0.4);
+  transition:
+    transform 360ms var(--ease-out-expo),
+    opacity 260ms var(--ease-out-expo);
+}
+
+.gyro-toast.is-visible {
+  transform: translate3d(-50%, 0, 0);
+  opacity: 1;
+}
+
+/* 4-Zone Ergonomic Landscape Touch Controls */
+.touch-controls-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+  touch-action: none;
+  transition: opacity var(--dur-reveal) var(--ease-out-expo);
+}
+
+.touch-controls-layer.is-idle {
+  opacity: 0.28;
+}
+
+/* Left Steering Cluster */
+.steer-cluster {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  pointer-events: auto;
+  transition:
+    opacity 320ms var(--ease-out-expo),
+    transform 320ms var(--ease-out-expo);
+}
+
+.touch-controls-layer.is-gyro-mode .steer-cluster {
+  opacity: 0;
+  transform: translate3d(-16px, 0, 0);
+  pointer-events: none;
+}
+
+/* Right Pedal Cluster (Drift + Brake + Tall Gas) */
+.pedal-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.pedal-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+/* Zero-Clutter Translucent Controls */
+.ctrl-surface {
+  opacity: 0.55;
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(28, 25, 23, 0.16);
+  color: var(--ink-dark);
+  box-shadow: 0 8px 24px rgba(28, 25, 23, 0.08);
+  touch-action: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition:
+    transform var(--dur-micro) var(--ease-out-expo),
+    opacity var(--dur-micro) var(--ease-out-expo),
+    background-color var(--dur-micro) var(--ease-out-expo),
+    border-color var(--dur-micro) var(--ease-out-expo),
+    color var(--dur-micro) var(--ease-out-expo),
+    box-shadow var(--dur-micro) var(--ease-out-expo);
+}
+
+.touch-controls-layer.is-idle .ctrl-surface {
+  opacity: 1;
+}
+
+.ctrl-surface:active,
+.ctrl-surface.is-active {
+  opacity: 1 !important;
+  transform: scale(0.95);
+  border-color: var(--accent-red);
+  background: rgba(255, 59, 48, 0.18);
+  color: var(--ink-dark);
+  box-shadow:
+    0 0 0 1px rgba(255, 59, 48, 0.45),
+    0 8px 22px rgba(255, 59, 48, 0.22);
+}
+
+.ctrl-surface.is-active svg,
+.ctrl-surface:active svg {
+  color: var(--accent-red);
+}
+
+/* Ergonomic Proportions */
+.steer-btn {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+}
+
+.pedal-drift {
+  height: 40px;
+  min-width: 146px;
+  padding: 0 14px;
+  border-radius: 14px;
+  flex-direction: row;
+  gap: 6px;
+}
+
+.pedal-brake {
+  width: 66px;
+  height: 88px;
+  border-radius: 20px;
+}
+
+.pedal-gas {
+  width: 72px;
+  height: 122px;
+  border-radius: 22px;
+}
+
+.pedal-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+  .steer-btn {
+    width: 62px;
+    height: 62px;
+  }
+  .pedal-drift {
+    height: 36px;
+    min-width: 136px;
+  }
+  .pedal-brake {
+    width: 62px;
+    height: 76px;
+  }
+  .pedal-gas {
+    width: 68px;
+    height: 106px;
+  }
+}
+
+@media (min-width: 768px) {
+  .steer-btn {
+    width: 74px;
+    height: 74px;
+  }
+  .pedal-drift {
+    min-width: 158px;
+  }
+  .pedal-brake {
+    width: 72px;
+    height: 96px;
+  }
+  .pedal-gas {
+    width: 78px;
+    height: 134px;
+  }
+}
+
+/* Desktop Keyboard Hint centered cleanly without colliding with bottom-left steer cluster */
+.desktop-hint {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .desktop-hint {
+    display: flex;
+  }
+}
+
+/* Reduced Motion Accessibility Guardrail */
+.hidden {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-item {
+    animation: reducedFade 200ms ease-out forwards;
+    transform: none;
+  }
+  .touch-controls-layer,
+  .steer-cluster,
+  .ctrl-surface,
+  .hud-pill,
+  .portrait-hint,
+  .gyro-toast {
+    transition-duration: 200ms;
+  }
+  @keyframes reducedFade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
